@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Platform Wiki</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f5f1e8;
+      --surface: #fffdf9;
+      --text: #29241e;
+      --secondary: #665c50;
+      --border: #ded5c7;
+      --accent: #9b3826;
+      --hover: #faeee7;
+      font-family: "Inter", system-ui, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #1c1a17;
+        --surface: #26231e;
+        --text: #f2e9dc;
+        --secondary: #bfb2a1;
+        --border: #453d34;
+        --accent: #ffab94;
+        --hover: #352823;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--background);
+    }
+
+    main {
+      width: min(100% - 2rem, 70rem);
+      margin-inline: auto;
+      padding-block: clamp(2rem, 6vw, 5rem);
+    }
+
+    h1 {
+      margin: 0 0 1.5rem;
+      font-size: clamp(2rem, 5.5vw, 3.6rem);
+      line-height: 1.1;
+    }
+
+    nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      align-items: start;
+    }
+
+    section {
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.875rem;
+    }
+
+    h2 {
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      margin: 0;
+      padding: 1.15rem 1.25rem;
+      font-size: 1.125rem;
+    }
+
+    h2 code {
+      color: var(--secondary);
+      font: 500 0.8rem ui-monospace, monospace;
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li { border-top: 1px solid var(--border); }
+
+    a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 3.6rem;
+      padding: 0.85rem 1.25rem;
+      color: inherit;
+      line-height: 1.5;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    a:hover, a:focus-visible {
+      color: var(--accent);
+      background: var(--hover);
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -3px;
+    }
+
+    a span { color: var(--accent); }
+
+    @media (max-width: 48rem) {
+      nav { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Agent Platform Wiki</h1>
+    <nav aria-label="Wiki 章节">
+      <section aria-labelledby="base-title">
+        <h2 id="base-title">基础能力 <code>base/</code></h2>
+        <ul role="list">
+          <li><a href="base/0001_workspace.html">Workspace 的数据模型与生命周期 <span aria-hidden="true">→</span></a></li>
+          <li><a href="base/0002_skills_mcp_prompts_provider.html">Agent 资源与 App Spec 发布 <span aria-hidden="true">→</span></a></li>
+          <li><a href="base/0003_skills.html">Skill 的数据模型与发布流程 <span aria-hidden="true">→</span></a></li>
+          <li><a href="base/0004_mcp.html">MCP 的数据模型与代理流程 <span aria-hidden="true">→</span></a></li>
+          <li><a href="base/0005_prompts.html">Prompt 的数据模型与版本流程 <span aria-hidden="true">→</span></a></li>
+          <li><a href="base/0006_provider.html">Model Provider 的数据模型与配置流程 <span aria-hidden="true">→</span></a></li>
+          <li><a href="base/0011_authentication_authorization.html">Agent Platform 的认证与鉴权 <span aria-hidden="true">→</span></a></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="core-title">
+        <h2 id="core-title">核心机制 <code>core/</code></h2>
+        <ul role="list">
+          <li><a href="core/0001_afs.html">AFS：两个 Agent 怎样读到同一份文件？ <span aria-hidden="true">→</span></a></li>
+          <li><a href="core/0002_call_agent.html">call_agent：怎样派发子任务并收回结果？ <span aria-hidden="true">→</span></a></li>
+          <li><a href="core/0003_teamwork.html">Teamwork：多个 Agent 怎样协作完成一次任务？ <span aria-hidden="true">→</span></a></li>
+          <li><a href="core/0011_memory_store.html">Memory Store：数据库里的记忆，怎样变成 Agent 看到的文件？ <span aria-hidden="true">→</span></a></li>
+          <li><a href="core/0021_builder_mode.html">Builder Mode 怎样把一句话变成可审批的配置？ <span aria-hidden="true">→</span></a></li>
+        </ul>
+      </section>
+    </nav>
+  </main>
+</body>
+</html>

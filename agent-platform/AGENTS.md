@@ -9,15 +9,21 @@ agent-platform 是一个云上 agent 平台，提供了很多云上 agent 实现
 
 我自己开发的 [media_agent](/home/tao/code/github/media_agent) 就是参考的 agent-platform 实现的。当时还是 agent-plaform 老版本。还有没有提供如此标准话的抽象和 sdk。
 
-我现在需要你结合 reviewdeck 的实现，分析 agent-platform 提供的能力。后续我需要在 media_agent 内同样实现。来简化我现在实现的 media_workflow 和 media_crawler。分析内容包括不限于：
-1. 如何实现 mcp 网关
-2. 如何集成 agent-platform 的认证和健全体系
-3. 如何实现 agent 的认证和健全
-4. server-sdk 和 ui-sdk 提供了那些抽象
+## 目标
+我的目标是在深入理解 agent-platform 基础上，完成 media-agent 的设计与实现。我会让你整理一些关于 agent-platform 实现的 wiki，帮助我理解它的实现。
 
-你需要做的是先补充我上面遗漏的内容。生成一个拆解的 plan。并说明每个部分提供的抽象和能力。
+## wiki 如何整理
+你需要按照如下的思路去整理 wiki：
+1. 先梳理核心抽象
+2. 在核心抽象的基础上，梳理数据模型，展示核心抽象对应的表结构，表之间的链接关系（外键）以及每个字段的含义
+3. 梳理类似 domain-modeling 里描述的 workflow 流程，描述核心实现流程
+4. 以示例结合 workflow 讲解具体实现
+5. 对于有持久化存储参与的流程，需要描述清楚，持久化存储对应的目录结构。
 
-然后生成两个目录：
-1. 原理目录：然后针对每一个部分，生成一个 markdown 文件，结合时序图/示例，讲清楚实现原理。文件一 001_ 这样顺序标号的文件。
-2. 实现目录：讲解如何在 media_agent 内实现类似的功能，文件原理目录内的文件一一对应。
+agent-platform 实现比较复杂，所以使用 html 作为 wiki 的表达形式。
 
+### 数据模型如何展示
+
+数据模型的展示应该是交互式的，先有一个类似画布里的流程图，能清晰的看出，表以及表之间的通过什么主键关联。点击具体的表右侧在展示每个表具体的字段。
+
+[media_agent/exaplain](/Users/apple/Code/github/media_agent/explain 这个是我之前整理的) 是我很早之前整理的关于 agent-platform 的实现。但是当时对应的代码是很老的，但是里面里面关于数据库表的展示形式是符合我的要求的。但是我不需要这种独立的，我需要的是结合每一章节领域相关的表即可。
