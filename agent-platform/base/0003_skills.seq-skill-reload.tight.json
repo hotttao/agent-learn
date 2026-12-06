@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "时序 3 · 发布后下一次 load：何时从 PVC 切回 /tmp",
+    "output": ".archify/sequence-skills-tight-20261206-173153/seq-skill-reload.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:neutree-ai/agent-platform.git",
+      "revision": "21a74767b29e61eec7f430d1ac76b4b4ffdad9e8",
+      "link_mode": "local-only"
+    }
+  },
+  "participants": [
+    {
+      "id": "caller",
+      "type": "external",
+      "label": "重载触发者",
+      "sources": [
+        {
+          "path": "control-plane/src/mcp/tools/skills.ts",
+          "line": 17,
+          "end_line": 173
+        },
+        {
+          "path": "control-plane/src/services/skills-service.ts",
+          "line": 399,
+          "end_line": 416
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "label": "Agent",
+      "sources": [
+        {
+          "path": "internal/agent-skills/src/index.ts",
+          "line": 681,
+          "end_line": 803
+        },
+        {
+          "path": "internal/agent-skills/src/index.ts",
+          "line": 435,
+          "end_line": 478
+        },
+        {
+          "path": "internal/agent-skills/src/index.ts",
+          "line": 982,
+          "end_line": 1023
+        }
+      ]
+    },
+    {
+      "id": "cp",
+      "type": "backend",
+      "label": "CP / SCS",
+      "sources": [
+        {
+          "path": "control-plane/src/mcp/tools/skills.ts",
+          "line": 17,
+          "end_line": 173
+        },
+        {
+          "path": "control-plane/src/services/skills-service.ts",
+          "line": 399,
+          "end_line": 416
+        }
+      ]
+    },
+    {
+      "id": "fs",
+      "type": "database",
+      "label": "Workspace 文件",
+      "sources": [
+        {
+          "path": "internal/agent-skills/src/index.ts",
+          "line": 620,
+          "end_line": 676
+        },
+        {
+          "path": "internal/agent-skills/src/index.ts",
+          "line": 681,
+          "end_line": 803
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "caller",
+      "to": "agent",
+      "y": 160,
+      "label": "通知 / 启动触发 load()",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "agent",
+      "to": "cp",
+      "y": 190,
+      "label": "GET Workspace Skills 清单",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "cp",
+      "to": "agent",
+      "y": 220,
+      "label": "返回 Skill 清单",
+      "variant": "return"
+    },
+    {
+      "id": "m4",
+      "from": "agent",
+      "to": "fs",
+      "y": 250,
+      "label": "检查 .editing",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "agent",
+      "to": "cp",
+      "y": 298,
+      "label": "GET package",
+      "variant": "default"
+    },
+    {
+      "id": "m6",
+      "from": "cp",
+      "to": "agent",
+      "y": 328,
+      "label": "活跃版本 tar.gz + ETag",
+      "variant": "return"
+    },
+    {
+      "id": "m7",
+      "from": "agent",
+      "to": "fs",
+      "y": 358,
+      "label": "删除 PVC 草稿与入口",
+      "variant": "default"
+    },
+    {
+      "id": "m8",
+      "from": "agent",
+      "to": "fs",
+      "y": 388,
+      "label": "解包到 staging",
+      "variant": "default"
+    },
+    {
+      "id": "m9",
+      "from": "agent",
+      "to": "fs",
+      "y": 418,
+      "label": "替换 /tmp 缓存",
+      "variant": "default"
+    },
+    {
+      "id": "m10",
+      "from": "agent",
+      "to": "fs",
+      "y": 448,
+      "label": "入口切回 /tmp",
+      "variant": "default"
+    },
+    {
+      "id": "m11",
+      "from": "agent",
+      "to": "caller",
+      "y": 478,
+      "label": "本次 load 已完成",
+      "variant": "return"
+    }
+  ],
+  "segments": [
+    {
+      "from": 134,
+      "to": 262,
+      "label": "请求与准备"
+    },
+    {
+      "from": 272,
+      "to": 490,
+      "label": "无锁且下载完整包"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "阅读边界",
+      "items": [
+        "下载失败：保留现有内容。304：走 unchanged 分支，不回收 PVC 草稿。发布通知早于 stop-edit，因此首次通知可能被锁跳过；发布返回与本地应用完成是两个时间点。"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "接口与文件细节",
+      "items": [
+        "m3 · Skill UUID、名称、可编辑标记",
+        "m4 · 检查当前内容目录的 .editing",
+        "m5 · GET package：GET /workspace/v1/skills/:id/package；携带已有 ETag（若有）",
+        "m6 · 活跃版本 tar.gz + ETag：取得按名称互斥锁；再检查一次 .editing",
+        "m7 · 移除 PVC 草稿目录和 skills/name 入口",
+        "m8 · 解包到 staging：解包到 /tmp/skill-name.staging-pid-time/；先写 .skill.tar.gz，解包后删除它",
+        "m9 · 替换 /tmp 缓存：移除旧 /tmp/skill-name/；rename staging → /tmp/skill-name/",
+        "m10 · 入口切回 /tmp：ln -sfn：skills/name → /tmp/skill-name/；写 ETag 和 managed 旁路标记"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "时序 1 · 已发布 Skill 进入持久草稿（以 Claude Code 为例）",
+    "output": ".archify/sequence-skills-tight-20261206-173153/seq-skill-edit.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:neutree-ai/agent-platform.git",
+      "revision": "21a74767b29e61eec7f430d1ac76b4b4ffdad9e8",
+      "link_mode": "local-only"
+    }
+  },
+  "participants": [
+    {
+      "id": "caller",
+      "type": "external",
+      "label": "调用者",
+      "sources": [
+        {
+          "path": "control-plane/src/mcp/tools/skills.ts",
+          "line": 17,
+          "end_line": 173
+        },
+        {
+          "path": "control-plane/src/services/skills-service.ts",
+          "line": 399,
+          "end_line": 416
+        }
+      ]
+    },
+    {
+      "id": "cp",
+      "type": "backend",
+      "label": "CP / MCP",
+      "sources": [
+        {
+          "path": "control-plane/src/mcp/tools/skills.ts",
+          "line": 17,
+          "end_line": 173
+        },
+        {
+          "path": "control-plane/src/services/skills-service.ts",
+          "line": 399,
+          "end_line": 416
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "label": "Agent",
+      "sources": [
+        {
+          "path": "internal/agent-skills/src/index.ts",
+          "line": 681,
+          "end_line": 803
+        },
+        {
+          "path": "internal/agent-skills/src/index.ts",
+          "line": 435,
+          "end_line": 478
+        },
+        {
+          "path": "internal/agent-skills/src/index.ts",
+          "line": 982,
+          "end_line": 1023
+        }
+      ]
+    },
+    {
+      "id": "fs",
+      "type": "database",
+      "label": "Workspace 文件",
+      "sources": [
+        {
+          "path": "internal/agent-skills/src/index.ts",
+          "line": 620,
+          "end_line": 676
+        },
+        {
+          "path": "internal/agent-skills/src/index.ts",
+          "line": 681,
+          "end_line": 803
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "caller",
+      "to": "cp",
+      "y": 160,
+      "label": "skill_enter_edit(name)",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "cp",
+      "to": "agent",
+      "y": 190,
+      "label": "POST edit",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "agent",
+      "to": "fs",
+      "y": 238,
+      "label": "复制到 PVC",
+      "variant": "default"
+    },
+    {
+      "id": "m4",
+      "from": "agent",
+      "to": "fs",
+      "y": 268,
+      "label": "入口链接指向 PVC",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "agent",
+      "to": "fs",
+      "y": 298,
+      "label": "创建 .editing",
+      "variant": "default"
+    },
+    {
+      "id": "m6",
+      "from": "agent",
+      "to": "cp",
+      "y": 328,
+      "label": "success",
+      "variant": "return"
+    },
+    {
+      "id": "m7",
+      "from": "cp",
+      "to": "caller",
+      "y": 358,
+      "label": "已进入编辑模式",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
+      "from": "caller",
+      "to": "fs",
+      "y": 388,
+      "label": "修改 SKILL.md / 脚本",
+      "variant": "default"
+    },
+    {
+      "id": "m9",
+      "from": "cp",
+      "to": "agent",
+      "y": 418,
+      "label": "后续 reload → load()",
+      "variant": "default"
+    },
+    {
+      "id": "m10",
+      "from": "agent",
+      "to": "fs",
+      "y": 448,
+      "label": "检查 .editing",
+      "variant": "default"
+    }
+  ],
+  "segments": [
+    {
+      "from": 134,
+      "to": 202,
+      "label": "请求与准备"
+    },
+    {
+      "from": 212,
+      "to": 460,
+      "label": "提升到持久草稿"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "阅读边界",
+      "items": [
+        "实线表示命令或文件操作，虚线表示返回；时间从上往下。新建时 skill_create_draft → POST /skills，直接在 PVC 创建模板、入口链接和 .editing，省略从 /tmp 复制这一步。"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "接口与文件细节",
+      "items": [
+        "m2 · POST edit：POST /skills/:name/edit；检查 isEditable；及本地内容是否存在",
+        "m3 · 复制到 PVC：cp -a /tmp/skill-name/.；→ /workspace/.skills-draft/skill-name/",
+        "m4 · skills/name 符号链接 → PVC 草稿：移除旧 /tmp/skill-name/",
+        "m5 · 创建 PVC 草稿内的 .editing",
+        "m8 · 通过 Skills 入口写 SKILL.md / 脚本：实际保存到 PVC，尚不写库",
+        "m10 · 检查 .editing：有锁：跳过下载与覆盖"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "时序 2 · 重发布已有 native Skill：调用链与数据库事务",
+    "output": ".archify/sequence-skills-tight-20261206-173153/seq-skill-publish.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:neutree-ai/agent-platform.git",
+      "revision": "21a74767b29e61eec7f430d1ac76b4b4ffdad9e8",
+      "link_mode": "local-only"
+    }
+  },
+  "participants": [
+    {
+      "id": "caller",
+      "type": "external",
+      "label": "调用者",
+      "sources": [
+        {
+          "path": "control-plane/src/mcp/tools/skills.ts",
+          "line": 17,
+          "end_line": 173
+        },
+        {
+          "path": "control-plane/src/services/skills-service.ts",
+          "line": 399,
+          "end_line": 416
+        }
+      ]
+    },
+    {
+      "id": "cp",
+      "type": "backend",
+      "label": "CP / MCP",
+      "sources": [
+        {
+          "path": "control-plane/src/mcp/tools/skills.ts",
+          "line": 17,
+          "end_line": 173
+        },
+        {
+          "path": "control-plane/src/services/skills-service.ts",
+          "line": 399,
+          "end_line": 416
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "label": "Agent",
+      "sources": [
+        {
+          "path": "internal/agent-skills/src/index.ts",
+          "line": 681,
+          "end_line": 803
+        },
+        {
+          "path": "internal/agent-skills/src/index.ts",
+          "line": 435,
+          "end_line": 478
+        },
+        {
+          "path": "internal/agent-skills/src/index.ts",
+          "line": 982,
+          "end_line": 1023
+        }
+      ]
+    },
+    {
+      "id": "scs",
+      "type": "backend",
+      "label": "SCS",
+      "sources": [
+        {
+          "path": "skills-content-service/src/index.ts",
+          "line": 1026,
+          "end_line": 1062
+        },
+        {
+          "path": "skills-content-service/src/draft-cache.ts",
+          "line": 82,
+          "end_line": 139
+        },
+        {
+          "path": "skills-content-service/src/draft-cache.ts",
+          "line": 260,
+          "end_line": 278
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sources": [
+        {
+          "path": "skills-content-service/src/db.ts",
+          "line": 432,
+          "end_line": 481
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "caller",
+      "to": "cp",
+      "y": 160,
+      "label": "skill_publish(name)",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "cp",
+      "to": "db",
+      "y": 190,
+      "label": "查找同名可写 Skill",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "db",
+      "to": "cp",
+      "y": 220,
+      "label": "返回 Skill 与来源",
+      "variant": "return"
+    },
+    {
+      "id": "m4",
+      "from": "cp",
+      "to": "agent",
+      "y": 250,
+      "label": "POST pack",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "agent",
+      "to": "cp",
+      "y": 280,
+      "label": "返回 tar.gz",
+      "variant": "return"
+    },
+    {
+      "id": "m6",
+      "from": "cp",
+      "to": "scs",
+      "y": 310,
+      "label": "PUT draft",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "scs",
+      "to": "db",
+      "y": 340,
+      "label": "保存草稿包",
+      "variant": "default"
+    },
+    {
+      "id": "m8",
+      "from": "scs",
+      "to": "cp",
+      "y": 370,
+      "label": "草稿已保存",
+      "variant": "return"
+    },
+    {
+      "id": "m9",
+      "from": "cp",
+      "to": "scs",
+      "y": 400,
+      "label": "POST publish",
+      "variant": "default"
+    },
+    {
+      "id": "m10",
+      "from": "scs",
+      "to": "db",
+      "y": 430,
+      "label": "读取 draft_package",
+      "variant": "default"
+    },
+    {
+      "id": "m11",
+      "from": "scs",
+      "to": "db",
+      "y": 478,
+      "label": "INSERT skill_versions",
+      "variant": "default"
+    },
+    {
+      "id": "m12",
+      "from": "scs",
+      "to": "db",
+      "y": 508,
+      "label": "切换活跃版本",
+      "variant": "default"
+    },
+    {
+      "id": "m13",
+      "from": "scs",
+      "to": "db",
+      "y": 538,
+      "label": "清空库草稿",
+      "variant": "default"
+    },
+    {
+      "id": "m14",
+      "from": "scs",
+      "to": "cp",
+      "y": 586,
+      "label": "201：skill + version",
+      "variant": "return"
+    },
+    {
+      "id": "m15",
+      "from": "cp",
+      "to": "db",
+      "y": 616,
+      "label": "按需绑定 Workspace",
+      "variant": "default"
+    },
+    {
+      "id": "m16",
+      "from": "cp",
+      "to": "agent",
+      "y": 646,
+      "label": "POST stop-edit",
+      "variant": "default"
+    },
+    {
+      "id": "m17",
+      "from": "cp",
+      "to": "caller",
+      "y": 676,
+      "label": "发布并启用完成",
+      "variant": "return"
+    }
+  ],
+  "segments": [
+    {
+      "from": 134,
+      "to": 442,
+      "label": "请求与准备"
+    },
+    {
+      "from": 452,
+      "to": 550,
+      "label": "BEGIN · 发布事务"
+    },
+    {
+      "from": 560,
+      "to": 688,
+      "label": "COMMIT · 提交后"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "阅读边界",
+      "items": [
+        "主图为“已有 native Skill”。首次发布走 uploadSkill，SCS 一次事务创建 source + skill + 初始版本，再继续绑定与 stop-edit；Git 来源须走同步入口。互斥、复制、锁文件操作发生在 Agent 内部，非远程 HTTP。"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "接口与文件细节",
+      "items": [
+        "m2 · 按 Workspace 所有者：查找同名 owner / editor Skill",
+        "m3 · existing skill + source",
+        "m4 · POST pack：POST /skills/:name/pack；按名称互斥：cp -a 到快照；tar 排除 .editing",
+        "m5 · tar.gz 流；清理临时包与快照",
+        "m6 · PUT draft：PUT /sources/:sourceId/draft；saveDraft（覆盖草稿包）",
+        "m7 · 保存草稿包：UPDATE draft_package = tar.gz",
+        "m9 · POST publish：POST /skills/:id/publish",
+        "m11 · INSERT skill_versions：同 (skill_id, content_hash) 复用版本",
+        "m12 · 切换活跃版本：UPDATE skills.active_version_id",
+        "m14 · 201：skill + version：SCS 在事务提交后清理 scratch 与 sentinel，然后返回版本。",
+        "m15 · 若未绑定：更新 workspace_skills：CP 已先 enqueue 依赖 Workspace 重载；异步执行，当前 Agent 可能仍有锁。",
+        "m16 · POST stop-edit：POST /skills/:name/stop-edit；只移除 .editing；此处不删除 PVC 草稿",
+        "m17 · 发布并启用完成"
+      ]
+    }
+  ]
+}

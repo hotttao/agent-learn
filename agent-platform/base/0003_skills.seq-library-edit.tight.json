@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "时序 4 · 管理端逐文件保存与发布：数据库是草稿权威副本",
+    "output": ".archify/sequence-skills-tight-20261206-173153/seq-library-edit.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:neutree-ai/agent-platform.git",
+      "revision": "21a74767b29e61eec7f430d1ac76b4b4ffdad9e8",
+      "link_mode": "local-only"
+    }
+  },
+  "participants": [
+    {
+      "id": "caller",
+      "type": "frontend",
+      "label": "管理端编辑器",
+      "sources": [
+        {
+          "path": "control-plane/src/mcp/tools/skills.ts",
+          "line": 17,
+          "end_line": 173
+        },
+        {
+          "path": "control-plane/src/services/skills-service.ts",
+          "line": 399,
+          "end_line": 416
+        }
+      ]
+    },
+    {
+      "id": "cp",
+      "type": "backend",
+      "label": "Control Plane",
+      "sources": [
+        {
+          "path": "control-plane/src/mcp/tools/skills.ts",
+          "line": 17,
+          "end_line": 173
+        },
+        {
+          "path": "control-plane/src/services/skills-service.ts",
+          "line": 399,
+          "end_line": 416
+        }
+      ]
+    },
+    {
+      "id": "scs",
+      "type": "backend",
+      "label": "SCS",
+      "sources": [
+        {
+          "path": "skills-content-service/src/index.ts",
+          "line": 1026,
+          "end_line": 1062
+        },
+        {
+          "path": "skills-content-service/src/draft-cache.ts",
+          "line": 82,
+          "end_line": 139
+        },
+        {
+          "path": "skills-content-service/src/draft-cache.ts",
+          "line": 260,
+          "end_line": 278
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sources": [
+        {
+          "path": "skills-content-service/src/db.ts",
+          "line": 432,
+          "end_line": 481
+        }
+      ]
+    },
+    {
+      "id": "scratch",
+      "type": "database",
+      "label": "SCS scratch",
+      "sources": [
+        {
+          "path": "skills-content-service/src/index.ts",
+          "line": 1026,
+          "end_line": 1062
+        },
+        {
+          "path": "skills-content-service/src/draft-cache.ts",
+          "line": 82,
+          "end_line": 139
+        },
+        {
+          "path": "skills-content-service/src/draft-cache.ts",
+          "line": 260,
+          "end_line": 278
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "caller",
+      "to": "cp",
+      "y": 160,
+      "label": "读取或写入草稿",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "cp",
+      "to": "scs",
+      "y": 190,
+      "label": "转发文件请求",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "scs",
+      "to": "db",
+      "y": 220,
+      "label": "读取 draft_package",
+      "variant": "default"
+    },
+    {
+      "id": "m4",
+      "from": "db",
+      "to": "scs",
+      "y": 250,
+      "label": "返回权威包字节",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "scs",
+      "to": "scratch",
+      "y": 280,
+      "label": "比较 sentinel hash",
+      "variant": "default"
+    },
+    {
+      "id": "m6",
+      "from": "scs",
+      "to": "scratch",
+      "y": 328,
+      "label": "写入或删除文件",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "scs",
+      "to": "db",
+      "y": 358,
+      "label": "保存草稿包",
+      "variant": "default"
+    },
+    {
+      "id": "m8",
+      "from": "scs",
+      "to": "scratch",
+      "y": 388,
+      "label": "更新同级 sentinel",
+      "variant": "default"
+    },
+    {
+      "id": "m9",
+      "from": "scs",
+      "to": "cp",
+      "y": 418,
+      "label": "保存完成",
+      "variant": "return"
+    },
+    {
+      "id": "m10",
+      "from": "cp",
+      "to": "caller",
+      "y": 448,
+      "label": "本次文件保存成功",
+      "variant": "return"
+    },
+    {
+      "id": "m11",
+      "from": "caller",
+      "to": "cp",
+      "y": 478,
+      "label": "发布库中的草稿",
+      "variant": "default"
+    },
+    {
+      "id": "m12",
+      "from": "cp",
+      "to": "scs",
+      "y": 508,
+      "label": "POST publish",
+      "variant": "default"
+    },
+    {
+      "id": "m13",
+      "from": "scs",
+      "to": "db",
+      "y": 556,
+      "label": "插版本、切指针、清草稿",
+      "variant": "default"
+    },
+    {
+      "id": "m14",
+      "from": "scs",
+      "to": "scratch",
+      "y": 586,
+      "label": "删除 scratch 与 sentinel",
+      "variant": "default"
+    },
+    {
+      "id": "m15",
+      "from": "scs",
+      "to": "cp",
+      "y": 616,
+      "label": "发布成功",
+      "variant": "return"
+    },
+    {
+      "id": "m16",
+      "from": "cp",
+      "to": "caller",
+      "y": 646,
+      "label": "发布完成",
+      "variant": "return"
+    }
+  ],
+  "segments": [
+    {
+      "from": 134,
+      "to": 292,
+      "label": "请求与准备"
+    },
+    {
+      "from": 302,
+      "to": 520,
+      "label": "写文件并保存草稿"
+    },
+    {
+      "from": 530,
+      "to": 658,
+      "label": "发布事务"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "阅读边界",
+      "items": [
+        "hydrate 也用于纯读取；只有文件写入 / 删除才重打包写库。Workspace PVC 草稿与此 scratch 不实时双向同步；Agent 重发布时上传整包才汇入库草稿。"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "接口与文件细节",
+      "items": [
+        "m1 · 读取 / 写入草稿文件：校验 source 所属 Skill；的 owner / editor 权限",
+        "m2 · 转发 draft file 请求",
+        "m3 · 读取 draft_package：为空时读取活跃版本包",
+        "m4 · 权威包字节（或无基线）",
+        "m5 · 比较 sentinel hash：失配则解压临时目录、rename、写 sentinel",
+        "m6 · write / unlink 相对路径文件：collectDirAsEntries → repack",
+        "m7 · 保存草稿包：UPDATE draft_package = tar.gz",
+        "m12 · POST publish：POST /skills/:id/publish",
+        "m13 · BEGIN → 三项写入 → COMMIT",
+        "m14 · 删除 draft/sourceId/ 与 s…：删除 draft/sourceId/ 与 sentinel",
+        "m15 · 发布成功：enqueue 依赖 Workspace 重载"
+      ]
+    }
+  ]
+}
